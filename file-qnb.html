@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LARPCLIENT — Minecraft 1.21.11</title>
+  <meta name="description" content="Windows desktop client package for Minecraft 1.21.11, placed in the mods folder.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --panel: #0f1114;
+      --line: #1d2126;
+      --text: #dfe4ea;
+      --muted: #79838f;
+      --accent: #b9f227;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 4px;
+      --max: 920px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 52px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    .version-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .topnav a {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      transition: color 0.15s ease;
+    }
+    .topnav a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0b0d;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: #c7fa45;
+      border-color: #c7fa45;
+    }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .btn-sm { font-size: 11px; padding: 7px 11px; }
+    main section {
+      padding: 32px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 6px 0;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text);
+    }
+    .section-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hero {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .hero-meta .accent-dot { color: var(--accent); }
+    h1 {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin: 0 0 12px 0;
+      color: var(--text);
+    }
+    .hero-desc {
+      margin: 0 0 20px 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .spec-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .spec-item {
+      padding: 10px 12px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .spec-item:last-child { border-right: 0; }
+    .spec-k {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .spec-v {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    thead th {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    .col-idx { width: 44px; color: var(--muted); }
+    .col-status { width: 160px; text-align: right; white-space: nowrap; }
+    .status {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+    }
+    .status-ok {
+      color: var(--accent);
+      background: #12170c;
+      border-color: #293614;
+    }
+    .status-compat {
+      color: var(--text);
+      background: var(--bg);
+      border-color: var(--line);
+    }
+    .note {
+      margin: 10px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .note code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .step:last-child { border-bottom: 0; }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      padding-top: 2px;
+    }
+    .step-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      margin: 0 0 3px 0;
+    }
+    .step-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .step-desc code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    .code-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--muted); }
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .faq-list {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item:last-child { border-bottom: 0; }
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .faq-item[open] summary::after {
+      content: "−";
+      color: var(--accent);
+    }
+    .faq-body {
+      padding: 0 14px 12px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .faq-body p { margin: 0; }
+    .faq-body code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    .closing {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .closing-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .closing-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+    .closing-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .closing-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    footer {
+      padding: 20px 0 28px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a:hover { color: var(--text); }
+    @media (max-width: 720px) {
+      .topnav { display: none; }
+      .spec-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-item { border-bottom: 1px solid var(--line); }
+      .spec-item:nth-child(2n) { border-right: 0; }
+      .spec-item:last-child {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+      }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      h1 { font-size: 32px; }
+      .col-status { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="LARPCLIENT home">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="18.5" height="18.5" rx="2.5" fill="#0f1114" stroke="#1d2126" stroke-width="1.5"/>
+          <path d="M5.5 5V14.5H14.5" stroke="#dfe4ea" stroke-width="2" stroke-linecap="square"/>
+          <rect x="10.5" y="5" width="4" height="4" fill="#b9f227"/>
+        </svg>
+        <span class="brand-name">LARPCLIENT</span>
+        <span class="version-pill">1.21.11</span>
+      </a>
+      <nav class="topnav" aria-label="Section navigation">
+        <a href="#launchers">Launchers</a>
+        <a href="#install">Install</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#console">Console</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://megawrzuta.pl/oh4gpobe" target="_blank" rel="noopener noreferrer">Download</a>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-meta">
+          <span>MINECRAFT 1.21.11</span>
+          <span class="accent-dot" aria-hidden="true">/</span>
+          <span>BUILD 1.21.11</span>
+          <span class="accent-dot" aria-hidden="true">/</span>
+          <span>WINDOWS DESKTOP</span>
+        </div>
+        <h1 id="hero-title">LARPCLIENT</h1>
+        <p class="hero-desc">Windows desktop client for Minecraft 1.21.11 — drop larpclient.jar into your mods folder and launch before starting the game.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://megawrzuta.pl/oh4gpobe" target="_blank" rel="noopener noreferrer">Download larpclient.jar</a>
+          <a class="btn btn-secondary" href="https://discord.gg/voidc2" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
+        <div class="spec-bar" role="list" aria-label="Package specifications">
+          <div class="spec-item" role="listitem">
+            <span class="spec-k">File</span>
+            <span class="spec-v">larpclient.jar</span>
+          </div>
+          <div class="spec-item" role="listitem">
+            <span class="spec-k">Size</span>
+            <span class="spec-v">19 MB</span>
+          </div>
+          <div class="spec-item" role="listitem">
+            <span class="spec-k">Platform</span>
+            <span class="spec-v">Windows 10/11 x64</span>
+          </div>
+          <div class="spec-item" role="listitem">
+            <span class="spec-k">Runtime</span>
+            <span class="spec-v">Java 17</span>
+          </div>
+          <div class="spec-item" role="listitem">
+            <span class="spec-k">Launchers</span>
+            <span class="spec-v">14</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="preview" aria-labelledby="video-title">
+      <div class="wrap">
+        <p class="section-label">01 / Preview</p>
+        <div class="section-head">
+          <h2 id="video-title">Showcase video</h2>
+          <a class="section-meta" href="https://youtu.be/vLyyX-jsyD0" target="_blank" rel="noopener noreferrer">youtu.be/vLyyX-jsyD0</a>
+        </div>
+        <div class="video-frame">
+          <iframe
+            src="https://www.youtube.com/embed/vLyyX-jsyD0"
+            title="LARPCLIENT — Minecraft 1.21.11 showcase"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+    <section id="launchers" aria-labelledby="launchers-title">
+      <div class="wrap">
+        <p class="section-label">02 / Compatibility</p>
+        <div class="section-head">
+          <h2 id="launchers-title">Supported launchers</h2>
+          <span class="section-meta">14 entries · Minecraft 1.21.11</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="col-idx">#</th>
+                <th scope="col">Launcher</th>
+                <th scope="col" class="col-status">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-idx">01</td>
+                <td>Vanilla</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">02</td>
+                <td>Lunar</td>
+                <td class="col-status"><span class="status status-compat">compat mode</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">03</td>
+                <td>Badlion</td>
+                <td class="col-status"><span class="status status-compat">compat mode</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">04</td>
+                <td>Feather</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">05</td>
+                <td>Prism</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">06</td>
+                <td>MultiMC</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">07</td>
+                <td>ATLauncher</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">08</td>
+                <td>CurseForge</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">09</td>
+                <td>Modrinth App</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">10</td>
+                <td>GDLauncher</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">11</td>
+                <td>XMCL</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">12</td>
+                <td>TLauncher</td>
+                <td class="col-status"><span class="status status-compat">compat mode</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">13</td>
+                <td>SKLauncher</td>
+                <td class="col-status"><span class="status status-compat">compat mode</span></td>
+              </tr>
+              <tr>
+                <td class="col-idx">14</td>
+                <td>PolyMC</td>
+                <td class="col-status"><span class="status status-ok">works</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Compatibility mode is enabled inside LARPCLIENT settings, not in the launcher settings.</p>
+      </div>
+    </section>
+    <section id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <p class="section-label">03 / Setup</p>
+        <div class="section-head">
+          <h2 id="install-title">Installation</h2>
+          <span class="section-meta">No installer · 4 steps</span>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <div>
+              <p class="step-title">Download the JAR</p>
+              <p class="step-desc">Save <code>larpclient.jar</code> (19 MB) to your machine. Make sure Minecraft 1.21.11 is closed.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <div>
+              <p class="step-title">Place it in the mods folder</p>
+              <p class="step-desc">Move <code>larpclient.jar</code> into <code>%appdata%\.minecraft\mods</code> or into the <code>mods</code> directory of your launcher's 1.21.11 instance.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <div>
+              <p class="step-title">Run the client</p>
+              <p class="step-desc">Open <code>larpclient.jar</code> from the <code>mods</code> folder by double-clicking it. If Windows does not open the file, use the fallback command <code>java -jar larpclient.jar</code> in an administrator terminal.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">04</span>
+            <div>
+              <p class="step-title">Start Minecraft 1.21.11</p>
+              <p class="step-desc">If you use a launcher marked <code>compat mode</code>, toggle compatibility mode in LARPCLIENT settings, then launch the game.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section id="requirements" aria-labelledby="req-title">
+      <div class="wrap">
+        <p class="section-label">04 / Environment</p>
+        <div class="section-head">
+          <h2 id="req-title">System requirements</h2>
+          <span class="section-meta">Minimum specification</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col">Requirement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Operating system</td>
+                <td>Windows 10 / Windows 11 (64-bit, x64)</td>
+              </tr>
+              <tr>
+                <td>Java runtime</td>
+                <td>Java 17 (JRE or JDK)</td>
+              </tr>
+              <tr>
+                <td>Privileges</td>
+                <td>Administrator account or elevated terminal</td>
+              </tr>
+              <tr>
+                <td>Free disk space</td>
+                <td>200 MB</td>
+              </tr>
+              <tr>
+                <td>Game version</td>
+                <td>Minecraft 1.21.11</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="console" aria-labelledby="console-title">
+      <div class="wrap">
+        <p class="section-label">05 / Terminal</p>
+        <div class="section-head">
+          <h2 id="console-title">Running from console</h2>
+          <span class="section-meta">CMD / PowerShell (Administrator)</span>
+        </div>
+        <div class="code-box">
+          <div class="code-head">
+            <span>cmd.exe</span>
+            <button type="button" class="copy-btn" data-copy="cd %appdata%\.minecraft\mods&#10;java -jar larpclient.jar">Copy</button>
+          </div>
+          <pre><code>cd %appdata%\.minecraft\mods
+java -jar larpclient.jar</code></pre>
+        </div>
+        <p class="note">Before running, verify that Java is available in <code>PATH</code> using <code>java -version</code>. Output should report 64-bit Java 17 or newer.</p>
+      </div>
+    </section>
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <p class="section-label">06 / Reference</p>
+        <div class="section-head">
+          <h2 id="faq-title">FAQ</h2>
+          <span class="section-meta">5 items</span>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>The file does not open on double-click</summary>
+            <div class="faq-body">
+              <p>This happens when <code>.jar</code> files are not associated with <code>javaw.exe</code> or Java 17 is missing from <code>PATH</code>. Open Command Prompt as administrator, navigate to your <code>mods</code> folder with <code>cd</code>, and run <code>java -jar larpclient.jar</code>. If <code>java</code> is not recognized, install 64-bit Java 17 and add its <code>bin</code> directory to <code>PATH</code>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Where do I put larpclient.jar</summary>
+            <div class="faq-body">
+              <p>Place <code>larpclient.jar</code> inside your Minecraft 1.21.11 <code>mods</code> folder (<code>%appdata%\.minecraft\mods</code> for Vanilla, or the active instance <code>mods</code> directory in third-party launchers).</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Where is compatibility mode enabled for Lunar, Badlion, TLauncher, or SKLauncher</summary>
+            <div class="faq-body">
+              <p>Enable compatibility mode inside LARPCLIENT settings. No changes are required inside the launcher itself.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Are administrator privileges required</summary>
+            <div class="faq-body">
+              <p>Yes. Running on Windows 10/11 x64 requires administrator privileges whether launched via double-click or from the console.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Does the download require a password or installer</summary>
+            <div class="faq-body">
+              <p>No. The release is a single <code>larpclient.jar</code> file (19 MB) with no password, no checksum, and no installer.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section aria-label="Download">
+      <div class="wrap">
+        <div class="closing">
+          <div class="closing-info">
+            <p class="closing-title">LARPCLIENT · larpclient.jar</p>
+            <span class="closing-meta">Minecraft 1.21.11 · 19 MB · Windows 10/11 x64</span>
+          </div>
+          <div class="closing-actions">
+            <a class="btn btn-primary" href="https://megawrzuta.pl/oh4gpobe" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-secondary" href="https://discord.gg/voidc2" target="_blank" rel="noopener noreferrer">Discord</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>LARPCLIENT · Minecraft 1.21.11 · larpclient.jar (19 MB)</span>
+      <div class="footer-links">
+        <a href="https://megawrzuta.pl/oh4gpobe" target="_blank" rel="noopener noreferrer">Download</a>
+        <a href="https://discord.gg/voidc2" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://youtu.be/vLyyX-jsyD0" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('.copy-btn[data-copy]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function (e) {
+          var btn = e.currentTarget;
+          var text = btn.getAttribute('data-copy');
+          if (!navigator.clipboard || !text) return;
+          navigator.clipboard.writeText(text).then(function () {
+            var prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(function () {
+              btn.textContent = prev;
+            }, 1400);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
